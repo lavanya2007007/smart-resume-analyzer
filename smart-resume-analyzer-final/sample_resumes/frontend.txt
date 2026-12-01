@@ -1,0 +1,18 @@
+Lavanya Kumar
+lavanya@example.com | 9876543210 | Chennai
+
+Summary
+Frontend developer fresher with good knowledge of HTML, CSS, JavaScript and React. I built 3 college projects and I am looking for a frontend job.
+
+Education
+B.Tech Computer Science, 2026
+
+Skills
+HTML, CSS, JavaScript, React, Git, Figma, Communication, Problem Solving
+
+Projects
+Developed a personal portfolio website using HTML, CSS and JavaScript.
+Built a to-do app using React.
+
+Experience
+Intern, Web Development, 3 months. I developed web pages and fixed bugs.

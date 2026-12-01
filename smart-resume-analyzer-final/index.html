@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Smart Resume Analyzer and Job Matching System with Skill Gap and Career Recommendations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+ --bg:#f3efe6;--card:#fffdf7;--card2:#faf6ec;--ink:#15211c;--mut:#5d6f66;--line:#e2dac8;
+ --teal:#0b8a6a;--tealSoft:#dff2ea;--coral:#e4572e;--coralSoft:#fdeae3;--amber:#c07f10;--amberSoft:#fdf0d3;
+ --red:#b42318;--redSoft:#fdeceb;--side:#10231d;--sideInk:#e9f2ec;--sideMut:#8fae9f;
+ --disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Public Sans",system-ui,sans-serif;--mono:"JetBrains Mono",monospace;
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#0b100e;--card:#141c18;--card2:#18221d;--ink:#edf4ef;--mut:#9db3a7;--line:#26332b;
+ --teal:#2ec4a0;--tealSoft:#143329;--coral:#ff7a52;--coralSoft:#3a2019;--amber:#e0a83c;--amberSoft:#33270f;
+ --red:#ff8a7a;--redSoft:#3a1d1a;--side:#0d1a15}
+}
+/* Manual theme override (toggle) — wins over the system preference above */
+html[data-theme="dark"]{--bg:#0b100e;--card:#141c18;--card2:#18221d;--ink:#edf4ef;--mut:#9db3a7;--line:#26332b;
+ --teal:#2ec4a0;--tealSoft:#143329;--coral:#ff7a52;--coralSoft:#3a2019;--amber:#e0a83c;--amberSoft:#33270f;
+ --red:#ff8a7a;--redSoft:#3a1d1a;--side:#0d1a15}
+html[data-theme="light"]{--bg:#f3efe6;--card:#fffdf7;--card2:#faf6ec;--ink:#15211c;--mut:#5d6f66;--line:#e2dac8;
+ --teal:#0b8a6a;--tealSoft:#dff2ea;--coral:#e4572e;--coralSoft:#fdeae3;--amber:#c07f10;--amberSoft:#fdf0d3;
+ --red:#b42318;--redSoft:#fdeceb;--side:#10231d;--sideInk:#e9f2ec;--sideMut:#8fae9f}
+.themeBtn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--sideInk);width:100%;text-align:left;margin-bottom:10px}
+.themeBtn:hover{background:rgba(255,255,255,.12)}
+.themeBtn .tIcon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none}
+.themeBtn .tIcon svg{width:17px;height:17px;stroke:#2ec4a0}
+.themeBtn small{display:block;font-weight:400;color:var(--sideMut);font-size:11.5px}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.55}
+button,input,textarea,select{font:inherit}button,[role=button]{min-height:44px}
+h1,h2,h3{font-family:var(--disp)}
+
+/* ---------- Layout: sidebar + main ---------- */
+.shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--sideInk);padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{font-family:var(--disp);font-weight:800;font-size:17px;line-height:1.2;letter-spacing:-.01em}
+.brand em{font-style:normal;color:#2ec4a0}
+.sideSub{font-size:12px;color:var(--sideMut);margin-top:4px;line-height:1.45}
+.nav{display:flex;flex-direction:column;gap:6px}
+.navBtn{display:flex;align-items:center;gap:11px;border:1px solid transparent;background:transparent;color:var(--sideInk);border-radius:12px;padding:11px 12px;font-weight:700;cursor:pointer;font-size:14.5px;text-align:left;width:100%}
+.navBtn .nIcon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none}
+.navBtn .nIcon svg{width:17px;height:17px;stroke:#2ec4a0}
+.navBtn small{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--sideMut)}
+.navBtn:hover{background:rgba(255,255,255,.06)}
+.navBtn.on{background:#1b3a2f;border-color:#2a5546;color:#fff}
+.sideFoot{margin-top:auto}
+.whoChip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px 9px 9px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--sideInk);width:100%;text-align:left}
+.whoChip small{display:block;font-weight:400;color:var(--sideMut);font-size:11.5px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#0b8a6a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;font-family:var(--disp)}
+.main{padding:26px 26px 60px;max-width:1120px;width:100%;margin:0 auto;min-width:0}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .side{position:static;height:auto;padding:16px}
+ .nav{flex-direction:row;flex-wrap:wrap}
+ .navBtn{width:auto;padding:8px 11px}.navBtn small{display:none}
+ .sideFoot{margin-top:4px}.main{padding:18px 14px 48px}
+}
+.page{display:none}.page.on{display:block;animation:pageIn .35s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}*{transition:none!important}}
+
+/* ---------- Shared ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.card p.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.sec{margin-top:18px}.hidden{display:none!important}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:13px;padding:14px 20px;font-weight:800;cursor:pointer;font-size:15.5px}
+.btn:hover{filter:brightness(1.07)}
+.btn.coral{background:var(--coral)}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.small{padding:10px 16px;font-size:14px}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:13px;color:var(--mut);background:var(--tealSoft);padding:11px 13px;border-radius:12px;margin-top:14px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:34px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--tealSoft);color:var(--teal)}
+.chip.miss{background:var(--redSoft);color:var(--red)}
+.emptyBox{border:2px dashed var(--line);border-radius:16px;padding:30px;text-align:center;color:var(--mut)}
+
+/* ---------- Dashboard ---------- */
+.hero{padding:6px 0 4px}
+.heroTag{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.heroTag i{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(30px,4.8vw,50px);line-height:1.04;letter-spacing:-.03em;margin:14px 0 10px;max-width:840px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero h1 .u{color:var(--coral)}
+.hero p{color:var(--mut);max-width:640px;font-size:16.5px;margin:0}
+.levelCard{background:var(--side);color:var(--sideInk);border-radius:20px;padding:22px}
+.levelCard .lk{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--sideMut);font-weight:700}
+.levelName{font-family:var(--disp);font-size:29px;font-weight:800;margin:4px 0 2px;line-height:1.1}
+.xpBar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.xpBar i{display:block;height:100%;background:#2ec4a0;border-radius:99px;transition:width .8s ease}
+.dashStat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.dashStat .k{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut)}
+.dashStat .v{font-family:var(--mono);font-size:30px;font-weight:700;margin-top:2px}
+.dashStat .v small{font-size:14px;color:var(--mut)}
+.modGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(198px,1fr));gap:14px}
+.modCard{text-align:left;cursor:pointer;width:100%;color:var(--ink);transition:transform .18s ease,border-color .18s ease}
+.modCard:hover{transform:translateY(-3px);border-color:var(--teal)}
+.modCard .modNum{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--coral);letter-spacing:.1em}
+.modCard h3{margin:7px 0 4px;font-size:17px}.modCard p{margin:0;color:var(--mut);font-size:13.5px}
+.modCard .go{margin-top:12px;font-weight:800;color:var(--teal);font-size:14px}
+.cmpRow{display:grid;grid-template-columns:104px 1fr 52px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cmpRow:last-child{border-bottom:0}
+.cmpBar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.cmpBar i{display:block;height:100%;border-radius:99px;transition:width .8s ease}
+.histRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.histRow:last-child{border-bottom:0}
+.histRow .hs{font-family:var(--mono);font-weight:700;color:var(--teal)}
+
+/* ---------- Analyzer ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;min-height:290px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);color:var(--ink);resize:vertical;line-height:1.6}
+textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mut);transition:border-color .15s,background .15s}
+.drop.drag{border-color:var(--teal);background:var(--tealSoft);color:var(--ink)}
+input[type=file]{width:100%;margin-top:10px}
+.liveRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.livePill{flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;color:var(--mut);font-weight:700}
+.livePill b{display:block;font-family:var(--mono);font-size:19px;color:var(--ink)}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.samples button{flex:1;min-width:118px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:11px;font-weight:700;cursor:pointer;color:var(--ink)}
+.samples button:hover{border-color:var(--coral);color:var(--coral)}
+.gaugeWrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.bigScore{font-family:var(--mono);font-size:54px;font-weight:700;line-height:1}
+.levelBadge{display:inline-block;background:var(--coralSoft);color:var(--coral);font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px;margin-top:7px}
+.barRow{margin:13px 0}
+.barTop{display:flex;justify-content:space-between;font-size:13px;font-weight:700;gap:8px}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .7s ease}
+.bar i.low{background:var(--coral)}
+.resTabs{display:flex;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+.quest{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:flex-start}
+.quest:last-child{border-bottom:0}
+.quest .dot{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
+.quest .dot.todo{background:var(--coralSoft);color:var(--coral)}
+.quest .dot.done{background:var(--tealSoft);color:var(--teal)}
+.quest small{display:block;color:var(--mut)}
+.kvGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14px;margin-top:6px}
+@media(max-width:520px){.kvGrid{grid-template-columns:1fr}}
+.kvGrid div b{display:block;color:var(--mut);font-size:11.5px;font-weight:800;letter-spacing:.05em}
+.achieve{background:var(--amberSoft);border:1px solid var(--amber);border-radius:14px;padding:13px 15px;font-size:14px;margin-top:16px}
+.achieve b{color:var(--amber)}
+
+/* ---------- Jobs ---------- */
+.jobTools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
+.jobTools input{flex:1;min-width:170px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--bg);color:var(--ink);min-height:44px}
+.catBtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer;color:var(--ink);font-size:13.5px}
+.catBtn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:14px}
+@media(max-width:900px){.jobs{grid-template-columns:1fr 1fr}}@media(max-width:540px){.jobs{grid-template-columns:1fr}}
+.job{border:1px solid var(--line);border-radius:16px;padding:15px;cursor:pointer;background:var(--card);text-align:left;color:var(--ink);width:100%;transition:transform .15s ease,border-color .15s ease}
+.job:hover{transform:translateY(-2px)}
+.job.sel{border-color:var(--teal);box-shadow:0 0 0 2px var(--tealSoft)}
+.jobTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.job h3{margin:0;font-size:15.5px;line-height:1.3}
+.job .cat{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--coral)}
+.ringBox{position:relative;width:56px;height:56px;flex:none}
+.ringBox .rv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px}
+
+/* ---------- Gap & roadmap journey ---------- */
+.coverBar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.coverBar i{display:block;height:100%;background:var(--teal);transition:width .7s ease}
+.gapCols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+@media(max-width:640px){.gapCols{grid-template-columns:1fr}}
+.gapCol h3{margin:0 0 4px;font-size:16px}
+.journey{position:relative;margin-top:8px;padding-left:34px}
+.journey:before{content:"";position:absolute;left:13px;top:10px;bottom:10px;width:3px;background:var(--line);border-radius:99px}
+.jStep{position:relative;padding:0 0 20px}
+.jStep:last-child{padding-bottom:2px}
+.jStep .pin{position:absolute;left:-34px;top:0;width:29px;height:29px;border-radius:50%;background:var(--card);border:2.5px solid var(--teal);color:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700}
+.jStep.final .pin{background:var(--coral);border-color:var(--coral);color:#fff}
+.jStep b{display:block;font-size:15.5px}
+.jStep p{margin:2px 0 0;color:var(--mut);font-size:14px}
+
+/* ---------- Profile ---------- */
+.fGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.fGrid{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+.field.full{grid-column:1/-1}
+.profHead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profHead .avatar{width:64px;height:64px;font-size:24px}
+.profHead h3{margin:0;font-size:21px}.profHead p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;margin-top:14px;font-size:14px}
+@media(max-width:520px){.kv{grid-template-columns:1fr}}
+.kv div b{display:block;color:var(--mut);font-size:11.5px;font-weight:800;letter-spacing:.05em}
+.savedMsg{color:var(--teal);font-weight:700;font-size:14px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;z-index:50;transition:transform .3s ease;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.navGroup{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--sideMut);font-weight:700;padding:10px 12px 2px}
+.side{overflow-y:auto}
+.effBar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.effBar span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.effBar span b{color:var(--teal)}
+.kwStat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}@media(max-width:640px){.kwStat{grid-template-columns:1fr}}
+.qCard{border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-top:10px;background:var(--card2)}
+.qCard b{font-size:15px}.qCard p{margin:5px 0 0;color:var(--mut);font-size:13.5px}
+.qCard .qTag{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--coral);letter-spacing:.08em}
+.learnRow{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.learnRow:last-child{border-bottom:0}
+.learnRow .pri{flex:none;font-family:var(--mono);font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;margin-top:2px}
+.pri.hi{background:var(--coralSoft);color:var(--coral)}.pri.md{background:var(--amberSoft);color:var(--amber)}
+.learnRow b{font-size:15px}.learnRow p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.coverPaper{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:20px;white-space:pre-wrap;font-size:14.5px;line-height:1.7;min-height:220px}
+textarea.smallArea{min-height:120px}
+select.inlineSel{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ================= SIDEBAR NAV ================= -->
+<aside class="side">
+<div>
+<div class="brand">Smart Resume Analyzer <em>&amp; Job Matching</em></div>
+<div class="sideSub">Skill Gap &amp; Career Recommendations — your placement mission control.</div>
+</div>
+<nav class="nav" aria-label="Modules — 10 tabs">
+<div class="navGroup">CORE · TABS 1–4</div>
+<button class="navBtn on" data-nav="dashboard"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Dashboard<small>01</small></button>
+<button class="navBtn" data-nav="analyzer"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Resume Analyzer<small>02</small></button>
+<button class="navBtn" data-nav="jobs"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>Job Matching<small>03</small></button>
+<button class="navBtn" data-nav="gap"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19V5M4 15c3-2 5 2 8 0s5 2 8 0V5c-3 2-5-2-8 0S7 7 4 5"/></svg></span>Skill Gap<small>04</small></button>
+<div class="navGroup">GROW · TABS 5–7</div>
+<button class="navBtn" data-nav="roadmap"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 17.5C12 14 12 10 15.5 6.5"/></svg></span>Career Roadmap<small>05</small></button>
+<button class="navBtn" data-nav="keywords"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg></span>ATS Keywords<small>06</small></button>
+<button class="navBtn" data-nav="learn"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>Learning Hub<small>07</small></button>
+<div class="navGroup">APPLY · TABS 8–10</div>
+<button class="navBtn" data-nav="interview"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Interview Prep<small>08</small></button>
+<button class="navBtn" data-nav="cover"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>Cover Letter<small>09</small></button>
+<button class="navBtn" data-nav="profile"><span class="nIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg></span>My Profile<small>10</small></button>
+</nav>
+<div class="sideFoot">
+<button class="themeBtn" id="themeToggle" aria-pressed="false" title="Switch between light and dark mode"><span class="tIcon" id="themeIcon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></span><span><span id="themeLabel">Dark mode</span><small id="themeSub">Tap to switch theme</small></span></button>
+<button class="whoChip" id="whoChip" title="Go to your profile"><span class="avatar" id="whoAvatar">?</span><span><span id="whoName">Set up profile</span><small id="whoSub">Tap to personalise</small></span></button>
+</div>
+</aside>
+
+<main class="main">
+
+<!-- ================= DASHBOARD ================= -->
+<section class="page on" id="page-dashboard">
+<header class="hero">
+<span class="heroTag"><i></i> Live ATS engine · scores in under a second</span>
+<h1>Your resume, graded like a <em>recruiter's software</em> — then turned into a <span class="u">career plan</span>.</h1>
+<p>Paste a resume once and watch it power all 10 tabs — scored out of 100, matched against 12 roles, and converted into keywords, learning, interview prep and a cover letter. One scan, zero re-uploads.</p>
+<div class="effBar"><span><b>10 tabs</b> · 1 scan</span><span><b>&lt;1s</b> per analysis</span><span><b>12 roles</b> matched instantly</span><span><b>0 re-uploads</b> — every tab reuses your scan</span></div>
+</header>
+
+<div class="grid3 sec">
+<div class="levelCard">
+<div class="lk">YOUR CAREER LEVEL</div>
+<div class="levelName" id="dashLevel">Rookie</div>
+<div style="font-size:13.5px;color:var(--sideMut)" id="dashLevelLine">Run your first analysis to start levelling up.</div>
+<div class="xpBar"><i id="dashXp" style="width:0%"></i></div>
+<div style="font-size:12px;color:var(--sideMut);font-family:var(--mono)" id="dashXpLine">0 / 100 XP</div>
+</div>
+<div class="dashStat"><div class="k">LATEST ATS SCORE</div><div class="v"><span id="dashScore">—</span><small> / 100</small></div><div style="color:var(--mut);font-size:13px" id="dashScoreLine">No analysis yet this session.</div></div>
+<div class="dashStat"><div class="k">BEST JOB MATCH</div><div class="v" style="font-family:var(--disp);font-size:21px;line-height:1.25" id="dashTopJob">—</div><div style="color:var(--mut);font-size:13px" id="dashTopJobLine">Your top role will appear here.</div><div style="color:var(--mut);font-size:13px;margin-top:8px">Target role: <b style="color:var(--ink)" id="dashTarget">Not set</b></div></div>
+</div>
+
+<h2 style="margin:28px 0 12px;font-size:22px">All 10 tabs — pick where to go</h2>
+<div class="modGrid">
+<button class="card modCard" data-nav="analyzer"><div class="modNum">TAB 02</div><h3>Resume Analyzer</h3><p>Paste or drop a PDF — get an ATS score with the reason behind every mark.</p><div class="go">Start scanning →</div></button>
+<button class="card modCard" data-nav="jobs"><div class="modNum">TAB 03</div><h3>Job Matching</h3><p>12 real roles — Python, Full Stack, Data, ML, IoT, DevOps — each with a live match %.</p><div class="go">See my matches →</div></button>
+<button class="card modCard" data-nav="gap"><div class="modNum">TAB 04</div><h3>Skill Gap</h3><p>Pick a role and see exactly which core skills you own and which are missing.</p><div class="go">Find my gaps →</div></button>
+<button class="card modCard" data-nav="roadmap"><div class="modNum">TAB 05</div><h3>Career Roadmap</h3><p>A 6-week journey built from your gaps: learn, build, polish, apply.</p><div class="go">View the journey →</div></button>
+<button class="card modCard" data-nav="keywords"><div class="modNum">TAB 06 · NEW</div><h3>ATS Keywords</h3><p>Every keyword found, every high-value keyword missing — copy the fix list in one tap.</p><div class="go">Optimise keywords →</div></button>
+<button class="card modCard" data-nav="learn"><div class="modNum">TAB 07 · NEW</div><h3>Learning Hub</h3><p>Missing skills ranked by priority, with what to learn, a project idea and a cert for each.</p><div class="go">Start learning →</div></button>
+<button class="card modCard" data-nav="interview"><div class="modNum">TAB 08 · NEW</div><h3>Interview Prep</h3><p>8 questions tailored to your top role and gaps, each with a how-to-answer tip.</p><div class="go">Practise now →</div></button>
+<button class="card modCard" data-nav="cover"><div class="modNum">TAB 09 · NEW</div><h3>Cover Letter</h3><p>A ready-to-send letter built from your profile, score and top skills — copy or download it.</p><div class="go">Generate letter →</div></button>
+<button class="card modCard" data-nav="profile"><div class="modNum">TAB 10</div><h3>My Profile</h3><p>Your name, target role, level and top skills — personalises all 10 tabs at once.</p><div class="go">Open profile →</div></button>
+</div>
+
+<div class="grid sec">
+<section class="card">
+<h2>Sample showdown</h2>
+<p class="sub">The same engine, three resumes — scored live, right now. This is the gap you're closing.</p>
+<div id="cmpBox"><p class="sub" style="margin:0">Scoring samples…</p></div>
+<div class="btnRow"><button class="btn small coral" data-nav="analyzer">Beat the Strong sample →</button></div>
+</section>
+<section class="card">
+<h2>Your recent analyses</h2>
+<p class="sub">Every scan you run in this session, newest first.</p>
+<div id="dashHistory"><p class="sub" style="margin:0">Nothing yet — your first scan takes about ten seconds.</p></div>
+</section>
+</div>
+</section>
+
+<!-- ================= RESUME ANALYZER ================= -->
+<section class="page" id="page-analyzer">
+<div class="grid">
+<section class="card">
+<h2>Resume Analyzer</h2>
+<p class="sub">Your contact IDs are used only to score the Contact section — they are never shown as a separate list.</p>
+<div class="tabs"><button class="tab on" id="tabPaste">Paste text</button><button class="tab" id="tabFile">Upload PDF / TXT</button></div>
+<div id="pasteBox"><textarea id="resumeText" placeholder="Paste your full resume text here… Include your summary, skills, education, projects and experience for an accurate score. The live meter below updates as you type."></textarea></div>
+<div id="fileBox" class="hidden"><div class="drop" id="dropZone"><strong>Drag &amp; drop your resume here</strong><br>or choose a file — PDF or .txt, read entirely in your browser.<input type="file" id="fileInput" accept=".pdf,.txt,text/plain,application/pdf"></div><p id="fileStatus" class="sub" style="margin:10px 0 0"></p></div>
+<div class="liveRow">
+<div class="livePill">LIVE SCORE PREVIEW<b id="liveScore">—</b></div>
+<div class="livePill">WORDS<b id="liveWords">0</b></div>
+<div class="livePill">SKILLS DETECTED<b id="liveSkills">0</b></div>
+</div>
+<button class="btn" id="analyzeBtn" style="width:100%;margin-top:14px">Analyse my resume →</button>
+<div class="samples"><button data-sample="weak">Try Weak sample</button><button data-sample="average">Try Average sample</button><button data-sample="strong">Try Strong sample</button></div>
+<div class="note"><b style="color:var(--ink)">How the 100 is made:</b> Contact 15 · Summary 10 · Skills 20 · Education 8 · Projects 15 · Experience 12 · Action verbs 10 · Length 10. No section can push you past its own maximum — that's why even strong resumes don't hit 100.</div>
+</section>
+
+<section class="card" id="resultCard">
+<h2>Your ATS score</h2>
+<p class="sub" id="emptyHint">Run an analysis — or tap a sample on the left to see the engine work instantly.</p>
+<div id="results" class="hidden">
+<div class="gaugeWrap">
+<svg width="118" height="118" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="ring" cx="55" cy="55" r="48" fill="none" stroke="#0b8a6a" stroke-width="10" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="301" transform="rotate(-90 55 55)" style="transition:stroke-dashoffset .9s ease"/></svg>
+<div><div class="bigScore"><span id="scoreNum">0</span><small style="font-size:20px;color:var(--mut)">/100</small></div><div id="scoreLabel" style="font-weight:800;font-size:17px"></div><span class="levelBadge" id="levelBadge">Rookie</span><div style="color:var(--mut);font-size:13.5px;margin-top:6px">Compare: Weak sample 19 · Average sample 60 · Strong sample 94</div></div>
+</div>
+<div id="achieveBox"></div>
+<div class="resTabs">
+<button class="tab on" data-restab="breakdown">Score breakdown</button>
+<button class="tab" data-restab="recruiter">Recruiter's view</button>
+<button class="tab" data-restab="quests">Fix-it quests</button>
+</div>
+<div id="res-breakdown"><div id="breakdown"></div></div>
+<div id="res-recruiter" class="hidden"><p class="sub">This is what an ATS parser actually extracts from your resume — if a field is missing here, a recruiter never sees it either.</p><div class="kvGrid" id="recruiterBox"></div><h3 style="margin:16px 0 4px;font-size:15.5px">Skills the parser found</h3><div class="chips" id="recruiterSkills"></div></div>
+<div id="res-quests" class="hidden"><p class="sub">Ordered by marks you can win back. Clear these and re-scan.</p><div id="quests"></div></div>
+<div class="btnRow">
+<button class="btn coral" id="toJobsBtn">See my job matches →</button>
+<button class="btn ghost" id="dlBtn">Download report</button>
+<button class="btn ghost" id="copyBtn">Copy summary</button>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<!-- ================= JOB MATCHING ================= -->
+<section class="page" id="page-jobs">
+<section class="card">
+<h2>Job Matching</h2>
+<p class="sub">Match % = how many of that role's core skills appear in your resume, weighted by your ATS strength. Tap any role to load its skill gap and career journey.</p>
+<div class="jobTools">
+<input type="search" id="jobSearch" placeholder="Search roles… e.g. data, python, design" aria-label="Search roles">
+<button class="catBtn on" data-cat="all">All roles</button>
+<button class="catBtn" data-cat="dev">Development</button>
+<button class="catBtn" data-cat="data">Data &amp; ML</button>
+<button class="catBtn" data-cat="design">Design &amp; QA</button>
+<button class="catBtn" data-cat="ops">IoT &amp; DevOps</button>
+</div>
+<div id="jobsEmpty" class="emptyBox">No analysis yet — the match engine needs your resume first.<br><br><button class="btn small" data-nav="analyzer">Go to Resume Analyzer →</button></div>
+<div class="jobs" id="jobs"></div>
+<p class="sub hidden" id="jobsNone" style="margin-top:14px">No roles match that search. Try a different word or category.</p>
+</section>
+</section>
+
+<!-- ================= SKILL GAP ================= -->
+<section class="page" id="page-gap">
+<section class="card">
+<h2>Skill Gap Analysis</h2>
+<p class="sub">Tab 04 of 10 · Updates instantly from your one scan — pick any role in Job Matching to swap the gap.</p>
+<div id="gapEmpty" class="emptyBox">Run an analysis first, then pick a role in Job Matching — its gap will appear here.</div>
+<div id="gapBox"></div>
+<div class="btnRow"><button class="btn small" data-nav="roadmap">Next: my 6-week roadmap →</button><button class="btn small ghost" data-nav="learn">Skip to Learning Hub →</button></div>
+</section>
+</section>
+
+<!-- ================= CAREER ROADMAP ================= -->
+<section class="page" id="page-roadmap">
+<section class="card">
+<h2>Career Recommendations — your 6-week journey</h2>
+<p class="sub">Tab 05 of 10 · Built live from the gaps in the role you selected. Each stop has one job to do.</p>
+<div id="roadEmpty" class="emptyBox">Your personalised journey will appear here after you pick a role.</div>
+<div class="journey hidden" id="roadmap"></div>
+<div class="btnRow"><button class="btn small" data-nav="learn">Turn this into lessons →</button><button class="btn small ghost" data-nav="interview">Jump to Interview Prep →</button></div>
+</section>
+</section>
+
+<!-- ================= ATS KEYWORDS ================= -->
+<section class="page" id="page-keywords">
+<section class="card">
+<h2>ATS Keywords Optimizer</h2>
+<p class="sub">Tab 06 of 10 · Recruiters search by exact keywords. This tab shows what the parser found in your resume, what it's still missing for your best role, and which power verbs you already use — all from the same scan.</p>
+<div id="kwEmpty" class="emptyBox">No scan yet — keywords appear here the second you analyse a resume.<br><br><button class="btn small" data-nav="analyzer">Analyse a resume →</button></div>
+<div id="kwBox" class="hidden">
+<div class="kwStat">
+<div class="dashStat"><div class="k">KEYWORDS FOUND</div><div class="v" id="kwFoundNum">0</div><div style="color:var(--mut);font-size:13px">of <span id="kwTotalNum">0</span> tracked skills</div></div>
+<div class="dashStat"><div class="k">KEYWORD COVERAGE</div><div class="v"><span id="kwCovNum">0</span><small>%</small></div><div style="color:var(--mut);font-size:13px">Higher coverage = more recruiter searches find you</div></div>
+<div class="dashStat"><div class="k">POWER VERBS USED</div><div class="v" id="kwVerbNum">0</div><div style="color:var(--mut);font-size:13px">Aim for 8+ distinct action verbs</div></div>
+</div>
+<h3 style="margin:0 0 4px;font-size:16px;color:var(--teal)">Found in your resume</h3><div class="chips" id="kwFound"></div>
+<h3 style="margin:18px 0 4px;font-size:16px;color:var(--coral)">Missing for your best role — add these first</h3><div class="chips" id="kwMissing"></div>
+<h3 style="margin:18px 0 4px;font-size:16px">Other high-value keywords you don't have yet</h3><div class="chips" id="kwOther"></div>
+<div class="btnRow"><button class="btn small" id="copyKwBtn">Copy missing keywords</button><button class="btn small ghost" data-nav="analyzer">Back to Analyzer to fix →</button></div>
+<p class="note">Efficient fix: don't stuff keywords randomly. Add each missing keyword inside a real project or skills line, then re-scan — your score and match % update everywhere at once.</p>
+</div>
+</section>
+</section>
+
+<!-- ================= LEARNING HUB ================= -->
+<section class="page" id="page-learn">
+<section class="card">
+<h2>Learning Hub — close the gap, fastest first</h2>
+<p class="sub">Tab 07 of 10 · Your missing skills for the selected role, ranked so the highest-impact skill is always on top. Each row gives you what to learn, a mini-project to prove it, and a certification direction.</p>
+<div id="learnEmpty" class="emptyBox">Run an analysis and pick a role — your personal learning list appears here.</div>
+<div id="learnBox"></div>
+</section>
+</section>
+
+<!-- ================= INTERVIEW PREP ================= -->
+<section class="page" id="page-interview">
+<section class="card">
+<h2>Interview Prep — tailored to your top role</h2>
+<p class="sub">Tab 08 of 10 · Always 8 questions, generated from your strongest skills and your gaps, so you practise exactly what this role will test. Use the STAR method: Situation, Task, Action, Result.</p>
+<div id="intEmpty" class="emptyBox">No scan yet — your question set is generated from your analysis.<br><br><button class="btn small" data-nav="analyzer">Analyse a resume →</button></div>
+<div id="intBox"></div>
+<div class="btnRow"><button class="btn small ghost" data-nav="cover">Next: generate my cover letter →</button></div>
+</section>
+</section>
+
+<!-- ================= COVER LETTER ================= -->
+<section class="page" id="page-cover">
+<section class="card">
+<h2>Cover Letter Generator</h2>
+<p class="sub">Tab 09 of 10 · Built instantly from your profile, ATS score and top role — no typing from scratch. Edit the company name, then copy or download.</p>
+<div class="fGrid" style="margin-bottom:14px">
+<div class="field"><label for="clCompany">Company name</label><input id="clCompany" type="text" placeholder="e.g. Infosys"></div>
+<div class="field"><label for="clRole">Role applying for</label><select id="clRole" class="inlineSel"></select></div>
+</div>
+<button class="btn" id="genCoverBtn" style="width:100%">Generate my cover letter →</button>
+<div id="coverEmpty" class="emptyBox" style="margin-top:14px">Tip: set your name and target role in My Profile (Tab 10) first — the letter gets much more personal. You can still generate one without a scan; it will use your profile skills.</div>
+<div class="coverPaper hidden" id="coverOut" style="margin-top:14px"></div>
+<div class="btnRow hidden" id="coverBtns"><button class="btn small coral" id="copyCoverBtn">Copy letter</button><button class="btn small ghost" id="dlCoverBtn">Download letter (.txt)</button></div>
+</section>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="page" id="page-profile">
+<div class="grid">
+<section class="card">
+<h2>My profile</h2>
+<p class="sub">This profile personalises your dashboard, target role and recommendations for this session.</p>
+<div class="profHead"><span class="avatar" id="profAvatar">?</span><div><h3 id="profName">Your name</h3><p id="profHeadline">Add your details below</p></div></div>
+<div class="kv">
+<div><b>FULL NAME</b><span id="kvName">—</span></div>
+<div><b>EMAIL</b><span id="kvEmail">—</span></div>
+<div><b>TARGET ROLE</b><span id="kvRole">—</span></div>
+<div><b>EXPERIENCE LEVEL</b><span id="kvLevel">—</span></div>
+<div><b>LOCATION</b><span id="kvLoc">—</span></div>
+<div><b>TOP SKILLS</b><span id="kvSkills">—</span></div>
+</div>
+</section>
+<section class="card">
+<h2>Edit profile</h2>
+<p class="sub">Fill this in once — every module uses it.</p>
+<form id="profForm">
+<div class="fGrid">
+<div class="field"><label for="fName">Full name</label><input id="fName" type="text" placeholder="e.g. Lavanya R" autocomplete="name"></div>
+<div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+<div class="field"><label for="fRole">Target role</label><select id="fRole"></select></div>
+<div class="field"><label for="fLevel">Experience level</label><select id="fLevel"><option>Student</option><option>Fresher</option><option>Intern</option><option>0–1 years</option><option>1–3 years</option><option>3+ years</option></select></div>
+<div class="field"><label for="fLoc">Location</label><input id="fLoc" type="text" placeholder="City, Country"></div>
+<div class="field"><label for="fSkills">Top skills (comma separated)</label><input id="fSkills" type="text" placeholder="Python, Flask, React"></div>
+<div class="field full"><label for="fHead">Headline</label><input id="fHead" type="text" placeholder="e.g. Final-year IT student &amp; Python Full Stack Developer"></div>
+</div>
+<button class="btn" type="submit" style="width:100%;margin-top:14px">Save profile</button>
+<div class="savedMsg hidden" id="savedMsg">Profile saved — your dashboard and recommendations now use it.</div>
+</form>
+</section>
+</div>
+<section class="card sec">
+<h2>Analysis history</h2>
+<p class="sub">Every analysis you run in this session, newest first.</p>
+<div id="profHistory"><p class="sub" style="margin:0">No analyses yet.</p></div>
+</section>
+</section>
+
+<footer>Smart Resume Analyzer and Job Matching System with Skill Gap and Career Recommendations · Built for students &amp; freshers preparing for placements and hackathons</footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var SKILLS=["python","java","javascript","html","css","react","flask","fastapi","django","sql","mysql","postgresql","mongodb","git","github","api","rest api","machine learning","data analysis","excel","power bi","tableau","figma","ui/ux","testing","selenium","aws","docker","linux","c","c++","node.js","express","typescript","pandas","numpy","tensorflow","communication","leadership","arduino","iot","raspberry pi"];
+var VERBS=["built","developed","created","designed","implemented","improved","led","managed","automated","analysed","analyzed","deployed","optimized","collaborated","delivered","achieved","reduced","increased","tested","integrated"];
+var JOBS=[
+{n:"Python Developer",cat:"dev",s:["python","flask","api","sql","git"]},{n:"Full Stack Developer",cat:"dev",s:["html","css","javascript","react","python","sql"]},{n:"Frontend Developer",cat:"dev",s:["html","css","javascript","react","git"]},{n:"Backend Developer",cat:"dev",s:["python","flask","api","sql","mongodb"]},{n:"Data Analyst",cat:"data",s:["python","sql","excel","pandas","data analysis"]},{n:"ML Engineer",cat:"data",s:["python","machine learning","pandas","numpy","tensorflow"]},{n:"Software Developer",cat:"dev",s:["java","python","sql","git","api"]},{n:"Web Developer",cat:"dev",s:["html","css","javascript","api","github"]},{n:"QA / Testing Engineer",cat:"design",s:["testing","selenium","python","sql"]},{n:"UI/UX Designer",cat:"design",s:["figma","ui/ux","html","css"]},{n:"IoT Developer",cat:"ops",s:["arduino","iot","raspberry pi","python","c"]},{n:"DevOps Trainee",cat:"ops",s:["git","github","linux","docker","aws"]}];
+var CATNAMES={dev:"DEVELOPMENT",data:"DATA & ML",design:"DESIGN & QA",ops:"IOT & DEVOPS"};
+var SAMPLES={
+weak:"Ravi Kumar\nStudent\nPhone: 98765 43210\nI am a student. I study computers.\nSkills: computer\nEducation: B.Tech\nI did a project.",
+average:"Priya Sharma\npriya.sharma@gmail.com | 9876543210 | linkedin.com/in/priya-sharma\nSummary: Final-year IT student interested in web development and looking for opportunities to learn and grow.\nSkills: Python, HTML, CSS, JavaScript, SQL, Git\nEducation: B.Tech Information Technology, 2026\nProjects: 1. College website using HTML and CSS. 2. Calculator app in Python.\nExperience: Internship at a local company for 1 month, worked on website updates.\nI developed a website and created pages. I built a small library page. I worked in a team.",
+strong:"Lavanya R — IT Student & Python Full Stack Developer\nlavanya@example.com | +91 98765 43210 | linkedin.com/in/lavanya | github.com/lavanya\nProfessional Summary: Final-year IT student who built and deployed 5 full-stack projects including a Smart Resume Analyzer and a RAG document-chat app. Strong in Python, Flask, FastAPI and React, with hands-on API, database and GitHub experience and a MongoDB certification.\nTechnical Skills: Python, Java, JavaScript, HTML, CSS, React, Flask, FastAPI, Django, SQL, MySQL, PostgreSQL, MongoDB, Git, GitHub, REST API, Machine Learning, Data Analysis, Pandas, NumPy, Testing, Linux, Docker, Arduino, IoT, Raspberry Pi, Communication, Leadership\nEducation: B.Tech Information Technology, 2022–2026, CGPA 8.6\nProjects: 1. Smart Resume Analyzer — built a Flask app that scores resumes, matched 12 roles and generated skill-gap roadmaps; deployed live. 2. DocMind AI — developed a FastAPI + React RAG app to upload PDFs, chat with documents and generate quizzes; integrated APIs. 3. AI Lost & Found — created a campus matching system using Python and Flask that automated matching by colour, place and date and improved recovery.\nExperience: Project Developer — built, tested, deployed and delivered 5 projects on GitHub; collaborated in a team, led documentation, optimised performance and increased usability. Intern — implemented features, integrated APIs, analysed feedback and achieved on-time delivery.\nAchievements: MongoDB certification, 750+ SkillRack programs completed, Learnathon certifications. Completed Learnathon certifications in Python and web development."
+};
+function has(t,w){return t.indexOf(w)!==-1}
+function countSection(t,words){for(var i=0;i<words.length;i++) if(has(t,words[i])) return true; return false}
+function analyze(raw){
+ var t=" "+raw.toLowerCase().replace(/\s+/g," ")+" ";
+ var words=raw.trim()?raw.trim().split(/\s+/).length:0;
+ var email=/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(raw), phone=/(\+?\d[\d\s-]{8,}\d)/.test(raw);
+ var li=has(t,"linkedin")||/in\/[a-z0-9-]+/i.test(raw), gh=has(t,"github")||/github\.com/i.test(raw)||/\b[a-z0-9-]{3,}\s*\(github\)/i.test(raw);
+ var contact=Math.round(((email?4:0)+(phone?4:0)+(li?3.5:0)+(gh?3.5:0)));
+ var summarySec=countSection(t,["summary","objective","profile","about me"]); var summaryLen=summarySec?Math.min(10,4+Math.floor(words/90)): (words>60?3:0); if(!summarySec&&words<30) summaryLen=0; var summary=Math.min(10,summaryLen);
+ var found=SKILLS.filter(function(s){return has(t,s)}); var skills=Math.round(Math.min(20, found.length/14*20));
+ var edu=has(t,"b.tech")||has(t,"b.e")||has(t,"bachelor")||has(t,"degree")||has(t,"university")||has(t,"college")? (has(t,"cgpa")||has(t,"202")?8:6):0;
+ var projSec=countSection(t,["project"]); var projCount=(raw.match(/project/gi)||[]).length; var projects=projSec?Math.min(15, 5+projCount*3 + (found.length>8?2:0)):0;
+ var expSec=countSection(t,["experience","intern","internship","worked"]); var exp=expSec?Math.min(12, 6+(has(t,"intern")?3:0)+(has(t,"deployed")||has(t,"delivered")?3:0)):0;
+ var vcount=VERBS.filter(function(v){return has(t,v)}).length; var verbs=Math.round(Math.min(10, vcount/8*10));
+ var length=words>=350&&words<=900?10: words>=220?8: words>=120?6: words>=60?4: words>=25?2:0;
+ var parts=[["Contact details",contact,15,email&&phone?"Email + phone found":"Add a working email and phone number"],["Summary / Objective",summary,10,""],["Skills",skills,20,"Found "+found.length+" recognised skills"],["Education",edu,8,""],["Projects",projects,15,""],["Experience / Internships",exp,12,""],["Action verbs",verbs,10,VERBS.filter(function(v){return has(t,v)}).slice(0,5).join(", ")],["Length & completeness",length,10,words+" words"]];
+ var total=parts.reduce(function(a,p){return a+p[1]},0);
+ var emailTxt=(raw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i)||["Not found"])[0];
+ var phoneTxt=(raw.match(/(\+?\d[\d\s-]{8,}\d)/)||["Not found"])[0];
+ var sections=["Summary: "+(summarySec?"Detected":"Missing"),"Skills: "+(found.length?"Detected ("+found.length+")":"Missing"),"Education: "+(edu?"Detected":"Missing"),"Projects: "+(projSec?"Detected":"Missing"),"Experience: "+(expSec?"Detected":"Missing")].join(" · ");
+ return {total:total,parts:parts,found:found,words:words,raw:raw,parsed:{email:emailTxt,phone:phoneTxt,linkedin:li?"Detected":"Not found",github:gh?"Detected":"Not found",sections:sections}};
+}
+
+/* ---------- Levels ---------- */
+var LEVELS=[{min:0,name:"Rookie",next:35,line:"Every expert resume started as a first draft."},{min:35,name:"Builder",next:55,line:"The basics are in place — now add proof of work."},{min:55,name:"Contender",next:80,line:"You'd survive most ATS filters. Sharpen the gaps."},{min:80,name:"Placement Ready",next:100,line:"Top tier. Tailor per role and start applying."}];
+function levelFor(score){var L=LEVELS[0]; for(var i=0;i<LEVELS.length;i++) if(score>=LEVELS[i].min) L=LEVELS[i]; return L}
+function scoreLabel(s){return s>=80?"Strong — placement ready":s>=55?"Average — close, fix the gaps":s>=35?"Needs work":"Weak — rebuild section by section"}
+
+/* ---------- Toast ---------- */
+var toastTimer=null;
+function toast(msg){var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show')},3200)}
+
+/* ---------- Copy with guaranteed feedback ----------
+   Clipboard API is often blocked inside embedded/iframe contexts, so every
+   copy button MUST always end in a visible toast — success or fallback. */
+function copyWithFeedback(text,successMsg){
+ function ok(){toast(successMsg||'Copied to clipboard.')}
+ function fallback(){
+  try{
+   var ta=document.createElement('textarea');
+   ta.value=text; ta.setAttribute('readonly','');
+   ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+   document.body.appendChild(ta); ta.focus(); ta.select();
+   var done=false;
+   try{done=document.execCommand('copy')}catch(e){done=false}
+   ta.remove();
+   if(done){ok(); return}
+  }catch(e){}
+  toast('Copy was blocked by the browser — use the Download button instead.');
+ }
+ if(!text){toast('Nothing to copy yet.'); return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(ok,fallback);
+ } else { fallback(); }
+}
+
+/* ---------- Dark / light mode toggle ---------- */
+var themeChoice=null; /* null = follow system, otherwise 'dark' or 'light' */
+var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+var SUN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function themeIsDark(){
+ if(themeChoice) return themeChoice==='dark';
+ return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function applyTheme(announce){
+ var dark=themeIsDark();
+ if(themeChoice){document.documentElement.setAttribute('data-theme',themeChoice)}
+ else{document.documentElement.removeAttribute('data-theme')}
+ document.documentElement.style.colorScheme=dark?'dark':'light';
+ var btn=document.getElementById('themeToggle');
+ if(btn){
+  btn.setAttribute('aria-pressed',dark?'true':'false');
+  document.getElementById('themeLabel').textContent=dark?'Light mode':'Dark mode';
+  document.getElementById('themeSub').textContent=dark?'Currently dark — tap for light':'Currently light — tap for dark';
+  document.getElementById('themeIcon').innerHTML=dark?SUN_SVG:MOON_SVG;
+ }
+ if(announce) toast(dark?'Dark mode on.':'Light mode on.');
+}
+document.getElementById('themeToggle').addEventListener('click',function(){
+ themeChoice=themeIsDark()?'light':'dark';
+ applyTheme(true);
+});
+
+/* ---------- Navigation ---------- */
+function showPage(name){
+ document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});
+ document.getElementById('page-'+name).classList.add('on');
+ document.querySelectorAll('.navBtn').forEach(function(b){b.classList.toggle('on',b.dataset.nav===name)});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-nav]').forEach(function(el){el.addEventListener('click',function(){showPage(el.dataset.nav)})});
+document.getElementById('whoChip').addEventListener('click',function(){showPage('profile')});
+document.getElementById('toJobsBtn').addEventListener('click',function(){showPage('jobs')});
+
+/* ---------- Result tabs ---------- */
+document.querySelectorAll('[data-restab]').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('[data-restab]').forEach(function(x){x.classList.toggle('on',x===b)});
+ ['breakdown','recruiter','quests'].forEach(function(k){document.getElementById('res-'+k).classList.toggle('hidden',k!==b.dataset.restab)});
+})});
+
+/* ---------- Profile ---------- */
+var profile={name:"",email:"",role:"",level:"Student",loc:"",skills:"",head:""};
+var roleSel=document.getElementById('fRole');
+roleSel.innerHTML='<option value="">Select a target role…</option>'+JOBS.map(function(j){return '<option>'+j.n+'</option>'}).join('');
+var clRoleSel=document.getElementById('clRole');
+if(clRoleSel) clRoleSel.innerHTML='<option value="">Use my best match / profile role</option>'+JOBS.map(function(j){return '<option>'+j.n+'</option>'}).join('');
+function initials(n){if(!n) return "?"; var p=n.trim().split(/\s+/); return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase()}
+function applyProfile(){
+ var ini=initials(profile.name);
+ document.getElementById('whoAvatar').textContent=ini;
+ document.getElementById('profAvatar').textContent=ini;
+ document.getElementById('whoName').textContent=profile.name||"Set up profile";
+ document.getElementById('whoSub').textContent=profile.role?("Target: "+profile.role):"Tap to personalise";
+ document.getElementById('profName').textContent=profile.name||"Your name";
+ document.getElementById('profHeadline').textContent=profile.head||(profile.role?("Targeting: "+profile.role):"Add your details below");
+ document.getElementById('kvName').textContent=profile.name||"—";
+ document.getElementById('kvEmail').textContent=profile.email||"—";
+ document.getElementById('kvRole').textContent=profile.role||"—";
+ document.getElementById('kvLevel').textContent=profile.level||"—";
+ document.getElementById('kvLoc').textContent=profile.loc||"—";
+ document.getElementById('kvSkills').textContent=profile.skills||"—";
+ document.getElementById('dashTarget').textContent=profile.role||"Not set";
+}
+document.getElementById('profForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ profile.name=document.getElementById('fName').value.trim();
+ profile.email=document.getElementById('fEmail').value.trim();
+ profile.role=document.getElementById('fRole').value;
+ profile.level=document.getElementById('fLevel').value;
+ profile.loc=document.getElementById('fLoc').value.trim();
+ profile.skills=document.getElementById('fSkills').value.trim();
+ profile.head=document.getElementById('fHead').value.trim();
+ applyProfile();
+ var m=document.getElementById('savedMsg'); m.classList.remove('hidden');
+ setTimeout(function(){m.classList.add('hidden')},3500);
+ toast("Profile saved — dashboard updated.");
+});
+
+/* ---------- History ---------- */
+/* NOTE: never name this variable "history" — window.history is read-only in
+   browsers, so "var history = []" silently fails and .unshift() throws,
+   which is exactly why history never recorded before. */
+var analysisHistory=[];
+function histKey(h){return (h.fp!==undefined&&h.fp!==null)?('fp:'+h.fp):(h.score+'|'+h.topJob+'|'+h.topPct+'|'+h.when)}
+function renderHistory(){
+ /* Defensive de-duplication: collapse consecutive identical entries so a
+    single analysis can never render as two rows, in either history list. */
+ var deduped=[];
+ analysisHistory.forEach(function(h){var prev=deduped[deduped.length-1]; if(!prev||histKey(prev)!==histKey(h)) deduped.push(h)});
+ analysisHistory=deduped;
+ var html=analysisHistory.length?analysisHistory.map(function(h){return '<div class="histRow"><span><b>'+h.topJob+'</b> · top match '+h.topPct+'%<br><span style="color:var(--mut);font-size:12px">'+h.when+'</span></span><span class="hs">'+h.score+'/100</span></div>'}).join(''):'<p class="sub" style="margin:0">No analyses yet.</p>';
+ document.getElementById('profHistory').innerHTML=html;
+ document.getElementById('dashHistory').innerHTML=analysisHistory.length?html:'<p class="sub" style="margin:0">Nothing yet — your first scan takes about ten seconds.</p>';
+}
+
+/* ---------- Score count-up ---------- */
+function countUp(el,to){
+ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce){el.textContent=to; return}
+ var start=null;
+ function step(ts){ if(!start) start=ts; var p=Math.min(1,(ts-start)/700); el.textContent=Math.round(to*(0.2+0.8*p*p)); if(p<1) requestAnimationFrame(step); else el.textContent=to; }
+ requestAnimationFrame(step);
+}
+
+/* ---------- Results rendering ---------- */
+var last=null, lastMatches=[], jobCat='all';
+function ringSVG(pct,size){
+ var c=2*Math.PI*24, off=c-(c*pct/100);
+ var col=pct>=70?'#0b8a6a':pct>=45?'#c07f10':'#e4572e';
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 56 56" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="28" cy="28" r="24" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';
+}
+function render(res){
+ last=res;
+ document.getElementById('emptyHint').classList.add('hidden');
+ document.getElementById('results').classList.remove('hidden');
+ countUp(document.getElementById('scoreNum'),res.total);
+ var L=levelFor(res.total);
+ document.getElementById('scoreLabel').textContent=scoreLabel(res.total);
+ document.getElementById('levelBadge').textContent="Level: "+L.name;
+ var ring=document.getElementById('ring');
+ ring.style.stroke=res.total>=55?'#0b8a6a':'#e4572e';
+ ring.style.strokeDashoffset=301-(301*res.total/100);
+ document.getElementById('achieveBox').innerHTML=res.total>=80?'<div class="achieve"><b>Achievement unlocked — Placement Ready.</b> Your resume clears the 80-mark bar. Download the report below and start applying.</div>':(res.total>=55?'<div class="achieve"><b>Milestone — Contender tier.</b> You are '+(80-res.total)+' marks from Placement Ready. The quests tab shows exactly where they are hiding.</div>':'');
+ document.getElementById('breakdown').innerHTML=res.parts.map(function(p){var pct=p[1]/p[2]*100; return '<div class="barRow"><div class="barTop"><span>'+p[0]+' <span style="color:var(--mut);font-weight:400">'+(p[3]||'')+'</span></span><span>'+p[1]+' / '+p[2]+'</span></div><div class="bar"><i class="'+(pct<50?'low':'')+'" style="width:'+pct+'%"></i></div></div>'}).join('');
+ // Recruiter's view
+ document.getElementById('recruiterBox').innerHTML=
+  '<div><b>EMAIL</b>'+res.parsed.email+'</div><div><b>PHONE</b>'+res.parsed.phone+'</div>'+
+  '<div><b>LINKEDIN</b>'+res.parsed.linkedin+'</div><div><b>GITHUB</b>'+res.parsed.github+'</div>'+
+  '<div><b>WORD COUNT</b>'+res.words+' words</div><div><b>SECTIONS</b>'+res.parsed.sections+'</div>';
+ document.getElementById('recruiterSkills').innerHTML=res.found.length?res.found.map(function(s){return '<span class="chip">'+s+'</span>'}).join(''):'<span style="color:var(--mut);font-size:14px">No recognised skills found — add a Technical Skills section.</span>';
+ // Quests
+ var quests=res.parts.map(function(p){return {name:p[0],got:p[1],max:p[2],lost:p[2]-p[1]}}).sort(function(a,b){return b.lost-a.lost});
+ document.getElementById('quests').innerHTML=quests.map(function(q){
+  if(q.lost===0) return '<div class="quest"><span class="dot done">✓</span><span><b>'+q.name+'</b> — full marks ('+q.got+'/'+q.max+')<small>Quest complete. Nothing to fix here.</small></span></div>';
+  return '<div class="quest"><span class="dot todo">!</span><span><b>'+q.name+'</b> — win back up to '+q.lost+' marks<small>Currently '+q.got+' of '+q.max+'. Strengthen this section, then re-scan to watch the score move.</small></span></div>';
+ }).join('');
+ // Jobs
+ lastMatches=JOBS.map(function(j,i){var hit=j.s.filter(function(s){return res.found.indexOf(s)>-1}); var pct=Math.round(hit.length/j.s.length*70 + res.total*0.3); return {j:j,i:i,hit:hit,miss:j.s.filter(function(s){return res.found.indexOf(s)==-1}),pct:Math.min(98,pct)}}).sort(function(a,b){return b.pct-a.pct});
+ document.getElementById('jobsEmpty').classList.add('hidden');
+ renderJobs();
+ showGap(lastMatches[0]);
+ // Dashboard + history
+ document.getElementById('dashScore').textContent=res.total;
+ document.getElementById('dashScoreLine').textContent=scoreLabel(res.total);
+ document.getElementById('dashTopJob').textContent=lastMatches[0].j.n;
+ document.getElementById('dashTopJobLine').textContent=lastMatches[0].pct+'% match — your strongest role right now.';
+ document.getElementById('dashLevel').textContent=L.name;
+ document.getElementById('dashLevelLine').textContent=L.line;
+ document.getElementById('dashXp').style.width=res.total+'%';
+ document.getElementById('dashXpLine').textContent=res.total+" / 100 XP"+(L.next>res.total?" · "+(L.next-res.total)+" XP to next level":" · max level");
+ var now=new Date();
+ /* One history row per analysis: fingerprint the scan (resume text + score +
+    top match) and skip the insert when it is identical to the newest entry.
+    This stops a double-fired click, or tapping a sample and then Analyse on
+    the same text, from recording the same analysis twice. A genuinely new
+    scan — different text or a changed score — always records, newest first. */
+ var fpText=(res.raw||'')+'|'+res.total+'|'+lastMatches[0].j.n+'|'+lastMatches[0].pct;
+ var fp=0; for(var fi=0;fi<fpText.length;fi++){fp=((fp<<5)-fp+fpText.charCodeAt(fi))|0}
+ var newestEntry=analysisHistory[0];
+ if(!newestEntry||newestEntry.fp!==fp){
+  analysisHistory.unshift({fp:fp,score:res.total,topJob:lastMatches[0].j.n,topPct:lastMatches[0].pct,when:now.toLocaleDateString()+' · '+now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+  if(analysisHistory.length>8) analysisHistory.pop();
+ }
+ renderHistory();
+}
+function renderJobs(){
+ var q=(document.getElementById('jobSearch').value||'').toLowerCase().trim();
+ var list=lastMatches.filter(function(m){
+  if(jobCat!=='all'&&m.j.cat!==jobCat) return false;
+  if(q&&m.j.n.toLowerCase().indexOf(q)===-1) return false;
+  return true;
+ });
+ document.getElementById('jobsNone').classList.toggle('hidden',list.length>0||!lastMatches.length);
+ document.getElementById('jobs').innerHTML=list.map(function(m){
+  return '<button class="job" data-idx="'+m.i+'"><div class="jobTop"><div><div class="cat">'+CATNAMES[m.j.cat]+'</div><h3>'+m.j.n+'</h3></div><div class="ringBox">'+ringSVG(m.pct,56)+'<span class="rv">'+m.pct+'%</span></div></div><div class="chips">'+m.hit.map(function(s){return '<span class="chip">'+s+'</span>'}).join('')+m.miss.map(function(s){return '<span class="chip miss">'+s+'</span>'}).join('')+'</div></button>';
+ }).join('');
+ document.querySelectorAll('.job').forEach(function(el){el.addEventListener('click',function(){
+  document.querySelectorAll('.job').forEach(function(x){x.classList.remove('sel')}); el.classList.add('sel');
+  var m=lastMatches.filter(function(x){return x.i===+el.dataset.idx})[0];
+  if(m){showGap(m); showPage('gap');}
+ })});
+}
+document.getElementById('jobSearch').addEventListener('input',function(){if(lastMatches.length) renderJobs()});
+document.querySelectorAll('[data-cat]').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('on',x===b)});
+ jobCat=b.dataset.cat; if(lastMatches.length) renderJobs();
+})});
+
+/* ---------- Extra tabs: Keywords, Learning, Interview (reuse the same scan — no re-analysis) ---------- */
+var selectedMatch=null;
+var LEARNMAP={"python":["Python fundamentals + OOP","Build a CLI task manager","Python cert / SkillRack practice"],"java":["Java + OOP + collections","Build a console billing app","Oracle Java foundation"],"javascript":["JS, DOM + fetch APIs","Build an interactive dashboard","Meta Front-End / freeCodeCamp JS"],"html":["Semantic HTML + accessibility","Rebuild a landing page","freeCodeCamp Responsive Web Design"],"css":["Flexbox, Grid + responsive design","Clone a real UI responsively","freeCodeCamp Responsive Web Design"],"react":["Components, hooks + routing","Build a React CRUD app","Meta React / Scrimba React"],"flask":["Flask routes, templates + DB","Build a Flask CRUD web app","Python + Flask project cert"],"fastapi":["FastAPI + Pydantic APIs","Build a REST API with docs","FastAPI project cert"],"django":["Django models + views","Build a blog with auth","Django project cert"],"sql":["Joins, grouping + subqueries","Analyse a sample sales dataset","SQL cert (HackerRank / Learnathon)"],"mysql":["MySQL schema + queries","Design a college database","MySQL cert"],"postgresql":["PostgreSQL + indexing basics","Migrate a MySQL project to Postgres","PostgreSQL cert"],"mongodb":["Documents, CRUD + aggregation","Build a NoSQL-backed app","MongoDB University (free path)"],"git":["Branching, merging + PRs","Put all projects on Git with clean history","Git & GitHub cert"],"github":["READMEs, releases + Pages","Publish 5 polished repos","GitHub Foundations"],"api":["REST design + status codes","Build & document an API","API fundamentals cert"],"rest api":["REST design + status codes","Build & document an API","API fundamentals cert"],"machine learning":["Supervised ML with scikit-learn","Train a classifier on a public dataset","Google / Learnathon ML cert"],"data analysis":["Cleaning, grouping + charts","Analyse a real CSV end-to-end","Data analysis cert"],"excel":["Pivot tables + lookups","Build a sales dashboard sheet","Excel cert"],"power bi":["Power BI dashboards + DAX basics","Publish a sales dashboard","Microsoft Power BI (PL-300 path)"],"tableau":["Tableau dashboards","Publish a public viz","Tableau cert"],"figma":["Auto-layout + prototyping","Design a 5-screen app in Figma","Google UX Design cert"],"ui/ux":["UX research + wireframing","Case-study a redesign","Google UX Design cert"],"testing":["Test cases + bug reports","Test one of your own apps fully","ISTQB foundation path"],"selenium":["Selenium WebDriver + Python","Automate a login flow test","Selenium cert"],"aws":["EC2, S3 + IAM basics","Deploy a static site on S3","AWS Cloud Practitioner"],"docker":["Images, containers + compose","Dockerise a Flask app","Docker fundamentals"],"linux":["Shell, permissions + processes","Daily-driver a Linux VM for a week","Linux essentials"],"c":["Pointers + memory basics","Build a C mini-project","C cert"],"c++":["STL + OOP in C++","Build a C++ console game","C++ cert"],"node.js":["Node + npm + modules","Build a file/API server","Node cert"],"express":["Express routing + middleware","Build an Express API","Node/Express project cert"],"typescript":["Types + interfaces","Convert a JS app to TS","TypeScript cert"],"pandas":["DataFrames, merge + groupby","Clean a messy real dataset","Pandas / Kaggle cert"],"numpy":["Arrays + vectorised maths","Solve 30 NumPy challenges","NumPy / Kaggle cert"],"tensorflow":["Neural nets with Keras","Train an image classifier","TensorFlow Developer cert"],"communication":["STAR answers + presentations","Record 3 mock answers","Communication cert"],"leadership":["Ownership + team delivery","Lead one project README & demo","Leadership cert"],"arduino":["Arduino C + sensors","Build a sensor + LED project","Arduino / IoT cert"],"iot":["Sensors, MQTT + cloud basics","Build a live sensor dashboard","IoT cert"],"raspberry pi":["GPIO + Python on Pi","Build a Pi sensor project","Raspberry Pi cert"]};
+function learnFor(s){return LEARNMAP[s]||["Core concepts of "+s,"Build a small project using "+s,"A recognised "+s+" certification"]}
+function renderKeywords(res,m){
+ document.getElementById('kwEmpty').classList.add('hidden'); document.getElementById('kwBox').classList.remove('hidden');
+ document.getElementById('kwFoundNum').textContent=res.found.length;
+ document.getElementById('kwTotalNum').textContent=SKILLS.length;
+ document.getElementById('kwCovNum').textContent=Math.round(res.found.length/SKILLS.length*100);
+ var rawLow=" "+(res.raw||"").toLowerCase()+" ";
+ var verbsUsed=VERBS.filter(function(v){return rawLow.indexOf(v)>-1});
+ document.getElementById('kwVerbNum').textContent=verbsUsed.length;
+ document.getElementById('kwFound').innerHTML=res.found.length?res.found.map(function(s){return '<span class="chip">'+s+'</span>'}).join(''):'<span style="color:var(--mut);font-size:14px">None yet.</span>';
+ var miss=m?m.miss:[];
+ document.getElementById('kwMissing').innerHTML=miss.length?miss.map(function(s){return '<span class="chip miss">'+s+'</span>'}).join(''):'<span style="color:var(--teal);font-weight:700;font-size:14px">Full coverage for '+(m?m.j.n:'your role')+' — nothing missing.</span>';
+ var other=SKILLS.filter(function(s){return res.found.indexOf(s)===-1&&miss.indexOf(s)===-1}).slice(0,18);
+ document.getElementById('kwOther').innerHTML=other.map(function(s){return '<span class="chip miss">'+s+'</span>'}).join('');
+ var btn=document.getElementById('copyKwBtn'); btn.onclick=function(){var txt=(miss.length?miss:other).join(', '); copyWithFeedback(txt,'Missing keywords copied — paste them into your resume.')};
+}
+function renderLearn(m){
+ if(!m) return;
+ document.getElementById('learnEmpty').classList.add('hidden');
+ if(!m.miss.length){document.getElementById('learnBox').innerHTML='<p style="font-weight:700;color:var(--teal)">You already cover every core skill for '+m.j.n+'. Next level: deepen your strongest skill with an advanced project and help a junior — teaching is the fastest mastery.</p>'; return}
+ document.getElementById('learnBox').innerHTML='<p class="sub">For <b style="color:var(--ink)">'+m.j.n+'</b> · '+m.miss.length+' skill'+(m.miss.length>1?'s':'')+' to unlock · est. 1–2 weeks each with daily practice</p>'+m.miss.map(function(s,i){var L=learnFor(s); return '<div class="learnRow"><span class="pri '+(i<2?'hi':'md')+'">'+(i<2?'HIGH':'NEXT')+'</span><span><b style="text-transform:capitalize">'+s+'</b> — '+L[0]+'<p>Prove it: '+L[1]+' · Cert direction: '+L[2]+'</p></span></div>'}).join('');
+}
+function renderInterview(m){
+ if(!m) return;
+ document.getElementById('intEmpty').classList.add('hidden');
+ var qs=[];
+ qs.push({t:'ROLE INTRO',q:'Tell me about yourself — tailored for '+m.j.n+'.',tip:'60 seconds: your course, your 2 strongest projects, and why this role. End with what you are learning now: '+(m.miss[0]||'an advanced project')+'.'});
+ (m.hit.slice(0,3)).forEach(function(s){qs.push({t:'YOUR STRENGTH · '+s.toUpperCase(),q:'Explain '+s+' through a project you actually built.',tip:'Name the project, the exact part '+s+' played, one problem it solved, and the result. Vague theory scores low — specifics score high.'})});
+ (m.miss.slice(0,2)).forEach(function(s){qs.push({t:'GAP CHECK · '+s.toUpperCase(),q:'How much '+s+' do you know?',tip:'Be honest and show a plan: "I have started '+s+' — I am learning '+(learnFor(s)[0])+' and building '+(learnFor(s)[1])+'." Interviewers reward a real plan over bluffing.'})});
+ qs.push({t:'PROJECT DEEP-DIVE',q:'Walk me through your best project, end to end.',tip:'Use STAR: problem → your role → tech choices → result. Mention GitHub and, if you have one, the live link.'});
+ qs.push({t:'HR ROUND',q:'Why should we hire you over other freshers?',tip:'Proof beats claims: your ATS score journey, number of projects, certifications, and consistency (daily practice / programs solved).'});
+ /* The set is ALWAYS exactly 8 questions — the same number the Dashboard
+    card promises. Roles with few matched or missing skills used to produce
+    only 5–7; pad from this pool (in order) until the set reaches 8. */
+ var extras=[
+  {t:'ROLE FUNDAMENTALS',q:'What are the core concepts a '+m.j.n+' must know cold?',tip:'The role tests these core skills: '+m.j.s.join(', ')+'. Pick the two you know best and explain each with a small example from your own work.'},
+  {t:'PROBLEM SOLVING',q:'Tell me about a bug or problem that took you a long time to solve.',tip:'Use STAR and focus on your process: how you isolated the cause, what you tried, and how you verified the fix actually worked.'},
+  {t:'LEARNING AGILITY',q:'How do you learn a new tool or technology quickly?',tip:'Give a real example: what you learned, the resource you used, the small project you built with it, and how long it took.'},
+  {t:'TEAMWORK',q:'Describe working in a team where you disagreed on the approach.',tip:'Show you listen first, decide with evidence, and commit to the team decision. End with the outcome, not the argument.'},
+  {t:'ROLE READINESS',q:'What would you do in your first 30 days as a '+m.j.n+'?',tip:'Week 1: learn the codebase and tools. Weeks 2-3: ship one small task end to end. Week 4: own one feature and document it.'}
+ ];
+ for(var ei=0;qs.length<8&&ei<extras.length;ei++) qs.push(extras[ei]);
+ qs=qs.slice(0,8);
+ document.getElementById('intBox').innerHTML='<p class="sub">For <b style="color:var(--ink)">'+m.j.n+'</b> ('+m.pct+'% match) · '+qs.length+' questions</p>'+qs.map(function(x,i){return '<div class="qCard"><span class="qTag">Q'+(i+1)+' · '+x.t+'</span><br><b>'+x.q+'</b><p>How to answer: '+x.tip+'</p></div>'}).join('');
+}
+function generateCover(){
+ var name=profile.name||'Your Name', role=(document.getElementById('clRole').value)||profile.role||(selectedMatch?selectedMatch.j.n:'the role');
+ var company=document.getElementById('clCompany').value.trim()||'your company';
+ var skills=(last&&last.found.length?last.found.slice(0,6).join(', '):(profile.skills||'Python, web development and problem-solving'));
+ var topJob=selectedMatch?selectedMatch.j.n:role;
+ var scoreLine=last?(' My resume currently scores '+last.total+'/100 on an ATS check with a '+ (selectedMatch?selectedMatch.pct+'% match for '+topJob:'strong skill match') +'.'):'';
+ var letter='Dear Hiring Team at '+company+',\n\nI am '+name+', '+(profile.head||(profile.level+' candidate'))+', applying for the '+role+' position.'+scoreLine+'\n\nMy strongest skills are '+skills+'. I have built and deployed full-stack projects — including a Smart Resume Analyzer with job matching and skill-gap recommendations — where I handled the complete flow from design and development to testing and a live deployment. Each project is documented on GitHub with a clear README so you can review the work directly.\n\nWhat I bring to '+company+' is consistency: I practise programming daily, I finish what I start, and I learn new tools by building with them, not just watching tutorials. I would welcome the chance to show this in an interview and walk you through my projects.\n\nThank you for your time and consideration.\n\nSincerely,\n'+name+(profile.email?'\n'+profile.email:'')+(profile.loc?'\n'+profile.loc:'');
+ var out=document.getElementById('coverOut'); out.textContent=letter; out.classList.remove('hidden');
+ document.getElementById('coverBtns').classList.remove('hidden'); document.getElementById('coverEmpty').classList.add('hidden');
+ return letter;
+}
+document.getElementById('genCoverBtn').addEventListener('click',function(){generateCover(); toast('Cover letter generated — copy or download it.')});
+document.getElementById('copyCoverBtn').addEventListener('click',function(){copyWithFeedback(document.getElementById('coverOut').textContent,'Cover letter copied — paste it into your application.')});
+document.getElementById('dlCoverBtn').addEventListener('click',function(){var blob=new Blob([document.getElementById('coverOut').textContent],{type:'text/plain'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cover-letter.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000); toast('Cover letter downloaded.')});
+
+/* ---------- Skill gap + journey ---------- */
+function showGap(m){
+ selectedMatch=m; renderKeywords(last||{found:[],raw:'',total:0},m); renderLearn(m); renderInterview(m);
+ document.getElementById('gapEmpty').classList.add('hidden');
+ document.getElementById('roadEmpty').classList.add('hidden');
+ var cov=Math.round(m.hit.length/m.j.s.length*100);
+ document.getElementById('gapBox').innerHTML=
+  '<h3 style="margin:0;font-size:19px">'+m.j.n+' — '+m.pct+'% match</h3>'+
+  '<p class="sub" style="margin-bottom:0">Skill coverage: <b style="color:var(--ink)">'+m.hit.length+' of '+m.j.s.length+' core skills</b>'+(profile.role&&profile.role!==m.j.n?' · Your profile target role is <b style="color:var(--ink)">'+profile.role+'</b> — compare its gap in Job Matching too.':'')+'</p>'+
+  '<div class="coverBar"><i style="width:'+cov+'%"></i></div>'+
+  '<div class="gapCols"><div class="gapCol"><h3 style="color:var(--teal)">In your arsenal ('+m.hit.length+')</h3><div class="chips">'+(m.hit.length?m.hit.map(function(s){return '<span class="chip">'+s+'</span>'}).join(''):'<span style="color:var(--mut);font-size:14px">None of the core skills yet — the journey below starts from zero, and that is fine.</span>')+'</div></div>'+
+  '<div class="gapCol"><h3 style="color:var(--coral)">Still to unlock ('+m.miss.length+')</h3><div class="chips">'+(m.miss.length?m.miss.map(function(s){return '<span class="chip miss">'+s+'</span>'}).join(''):'<span style="color:var(--teal);font-size:14px;font-weight:700">Full coverage — you own every core skill for this role.</span>')+'</div></div></div>';
+ var miss=m.miss.length?m.miss:["an advanced portfolio project for this role"];
+ var road=document.getElementById('roadmap');
+ road.classList.remove('hidden');
+ road.innerHTML=
+  '<div class="jStep"><span class="pin">1</span><b>Weeks 1–2 · Learn the missing core</b><p>Focus on '+miss.slice(0,2).join(' and ')+' with small daily programs — 45 minutes a day beats a weekend binge.</p></div>'+
+  '<div class="jStep"><span class="pin">2</span><b>Weeks 3–4 · Build the proof</b><p>Make one project that visibly uses '+miss[0]+', push it to GitHub, and write a README that explains what it does.</p></div>'+
+  '<div class="jStep"><span class="pin">3</span><b>Week 5 · Upgrade the resume</b><p>Add the project and the new skills, re-run the Analyzer, and aim to cross 80 — Placement Ready.</p></div>'+
+  '<div class="jStep final"><span class="pin">★</span><b>Week 6 · Apply with intent</b><p>Tailor one version of the resume for '+m.j.n+' and one for your #2 role. Apply the same week — momentum matters.</p></div>';
+}
+
+/* ---------- Report download & copy ---------- */
+function reportText(){
+ if(!last) return "";
+ var lines=["SMART RESUME ANALYZER — ATS REPORT","================================","ATS Score: "+last.total+"/100 ("+scoreLabel(last.total)+")","Career level: "+levelFor(last.total).name,"Words: "+last.words+" · Skills found: "+last.found.length,"","BREAKDOWN"];
+ last.parts.forEach(function(p){lines.push("- "+p[0]+": "+p[1]+"/"+p[2])});
+ lines.push("","TOP JOB MATCHES");
+ lastMatches.slice(0,5).forEach(function(m,i){lines.push((i+1)+". "+m.j.n+" — "+m.pct+"% (missing: "+(m.miss.join(", ")||"none")+")")});
+ lines.push("","SKILLS FOUND",last.found.join(", ")||"None");
+ return lines.join("\n");
+}
+document.getElementById('dlBtn').addEventListener('click',function(){
+ if(!last){toast("Run an analysis first."); return}
+ var blob=new Blob([reportText()],{type:"text/plain"});
+ var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download="ats-report.txt"; document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ toast("Report downloaded — ats-report.txt");
+});
+document.getElementById('copyBtn').addEventListener('click',function(){
+ if(!last){toast("Run an analysis first."); return}
+ copyWithFeedback(reportText(),"Summary copied — paste it anywhere.");
+});
+
+/* ---------- Analyzer actions ---------- */
+document.getElementById('analyzeBtn').addEventListener('click',function(){
+ var v=document.getElementById('resumeText').value;
+ if(!v.trim()){document.getElementById('resumeText').focus(); document.getElementById('resumeText').placeholder='Please paste your resume first — or tap a sample below.'; toast("Paste a resume first — or try a sample."); return}
+ render(analyze(v));
+ document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
+ toast("Scan complete — "+last.total+"/100. Check the quests tab.");
+});
+document.querySelectorAll('[data-sample]').forEach(function(b){b.addEventListener('click',function(){
+ var v=SAMPLES[b.dataset.sample];
+ document.getElementById('resumeText').value=v;
+ document.getElementById('tabPaste').click();
+ updateLive();
+ render(analyze(v));
+ document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
+})});
+document.getElementById('tabPaste').addEventListener('click',function(){this.classList.add('on');document.getElementById('tabFile').classList.remove('on');document.getElementById('pasteBox').classList.remove('hidden');document.getElementById('fileBox').classList.add('hidden')});
+document.getElementById('tabFile').addEventListener('click',function(){this.classList.add('on');document.getElementById('tabPaste').classList.remove('on');document.getElementById('fileBox').classList.remove('hidden');document.getElementById('pasteBox').classList.add('hidden')});
+
+/* ---------- Live preview meter ---------- */
+var liveTimer=null;
+function updateLive(){
+ var v=document.getElementById('resumeText').value;
+ if(!v.trim()){document.getElementById('liveScore').textContent='—'; document.getElementById('liveWords').textContent='0'; document.getElementById('liveSkills').textContent='0'; return}
+ var r=analyze(v);
+ document.getElementById('liveScore').textContent=r.total+" / 100";
+ document.getElementById('liveWords').textContent=r.words;
+ document.getElementById('liveSkills').textContent=r.found.length;
+}
+document.getElementById('resumeText').addEventListener('input',function(){clearTimeout(liveTimer); liveTimer=setTimeout(updateLive,250)});
+
+/* ---------- File upload + drag & drop ---------- */
+function loadFile(f){
+ if(!f) return;
+ document.getElementById('fileStatus').textContent='Reading '+f.name+'…';
+ if(f.type==='text/plain'||f.name.toLowerCase().endsWith('.txt')){
+  var r=new FileReader();
+  r.onload=function(){document.getElementById('resumeText').value=r.result; updateLive(); document.getElementById('fileStatus').textContent='Loaded '+f.name+'. Tap Analyse.'; toast("Resume loaded — hit Analyse.")};
+  r.readAsText(f);
+ } else if(window.pdfjsLib){
+  var r2=new FileReader();
+  r2.onload=function(){
+   pdfjsLib.getDocument({data:new Uint8Array(r2.result)}).promise.then(function(pdf){
+    var pages=[]; var chain=Promise.resolve();
+    for(var i=1;i<=pdf.numPages;i++){(function(n){chain=chain.then(function(){return pdf.getPage(n).then(function(p){return p.getTextContent()}).then(function(tc){pages.push(tc.items.map(function(it){return it.str}).join(' '))})})})(i)}
+    chain.then(function(){document.getElementById('resumeText').value=pages.join('\n'); updateLive(); document.getElementById('fileStatus').textContent='PDF loaded ('+pdf.numPages+' page'+(pdf.numPages>1?'s':'')+'). Tap Analyse.'; toast("PDF loaded — hit Analyse.")});
+   }).catch(function(){document.getElementById('fileStatus').textContent='That PDF could not be read — try pasting the text instead.'});
+  };
+  r2.readAsArrayBuffer(f);
+ } else {
+  document.getElementById('fileStatus').textContent='PDF reader could not load — please paste the text instead.';
+ }
+}
+document.getElementById('fileInput').addEventListener('change',function(e){loadFile(e.target.files[0])});
+var dz=document.getElementById('dropZone');
+['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault(); dz.classList.add('drag')})});
+['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault(); dz.classList.remove('drag')})});
+dz.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadFile(f)});
+
+/* ---------- Sample showdown (scored live) ---------- */
+(function(){
+ var rows=[["Weak",SAMPLES.weak,"#e4572e"],["Average",SAMPLES.average,"#c07f10"],["Strong",SAMPLES.strong,"#0b8a6a"]];
+ document.getElementById('cmpBox').innerHTML=rows.map(function(r){
+  var s=analyze(r[1]).total;
+  return '<div class="cmpRow"><span><b>'+r[0]+'</b> sample</span><span class="cmpBar"><i style="width:'+s+'%;background:'+r[2]+'"></i></span><span class="mono" style="font-weight:700;text-align:right">'+s+'/100</span></div>';
+ }).join('');
+})();
+
+applyProfile();
+applyTheme(false);
+renderHistory();
+</script>
+</body></html>

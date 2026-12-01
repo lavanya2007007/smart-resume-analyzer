@@ -1,0 +1,19 @@
+/* style.css - CHANGE THIS to change the look of the output pages */
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #f2f4f8; color: #222; }
+header { background: #1e3a5f; color: white; padding: 28px 20px; text-align: center; }
+header h1 { margin: 0; }
+main { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+.card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+button { padding: 10px 16px; border: 1px solid #1e3a5f; background: white; color: #1e3a5f; border-radius: 8px; cursor: pointer; }
+button.primary { background: #1e3a5f; color: white; }
+button:hover { opacity: 0.9; }
+.hidden { display: none; }
+.job { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.bar { background: #e5e7eb; height: 10px; border-radius: 6px; overflow: hidden; }
+.bar > div { background: #16a34a; height: 100%; }
+.tag { display: inline-block; background: #e0f2fe; padding: 3px 8px; border-radius: 20px; margin: 2px; font-size: 13px; }
+.tag.missing { background: #fee2e2; }
+footer { text-align: center; color: #666; padding: 20px; font-size: 13px; }

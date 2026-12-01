@@ -1,0 +1,18 @@
+Arun Kumar
+arun@example.com | 9876512345 | Coimbatore
+
+Summary
+IoT and Embedded fresher. I know Embedded C, 8051, Arduino, Raspberry Pi, IoT, RTOS and Sensors. I built a smart home project.
+
+Education
+B.E Electronics and Communication, 2026
+
+Skills
+Embedded C, 8051, Arduino, Raspberry Pi, IoT, RTOS, Sensors, C, Python, Communication
+
+Projects
+Developed a smart home automation system using Arduino and sensors.
+Built a temperature monitoring system using Raspberry Pi.
+
+Experience
+Fresher, college IoT lab. I created sensor circuits and managed project demos.

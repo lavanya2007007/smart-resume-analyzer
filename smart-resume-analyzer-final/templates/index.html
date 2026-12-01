@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Resume Analyzer</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header>
+  <h1>Smart Resume Analyzer</h1>
+  <p>Job Matching System with Skill Gap &amp; Career Recommendations</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Paste your resume</h2>
+    <textarea id="resumeText" rows="12" placeholder="Paste your resume here...&#10;&#10;Tip: try a sample below first."></textarea>
+    <div class="row">
+      <button onclick="loadSample('frontend')">Try Frontend sample</button>
+      <button onclick="loadSample('data_ml')">Try Data / ML sample</button>
+      <button onclick="loadSample('iot')">Try IoT sample</button>
+    </div>
+    <div class="row">
+      <label>Or upload a PDF: <input type="file" id="pdfFile" accept=".pdf"></label>
+      <button class="primary" onclick="analyze()">Analyze Resume</button>
+    </div>
+    <p id="status"></p>
+  </section>
+
+  <section id="results" class="hidden">
+    <section class="card">
+      <h2>ATS Score: <span id="atsScore"></span>/100</h2>
+      <p id="atsBreakdown"></p>
+      <ul id="atsList"></ul>
+      <p><strong>Name:</strong> <span id="rName"></span> &nbsp; <strong>Email:</strong> <span id="rEmail"></span></p>
+      <p><strong>Skills found:</strong> <span id="rSkills"></span></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Job Matches</h2>
+      <div id="jobs"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Skill Gap — Top Job</h2>
+      <p><strong>Have:</strong> <span id="gapHave"></span></p>
+      <p><strong>Missing:</strong> <span id="gapMissing"></span></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Career Recommendations</h2>
+      <p id="recText"></p>
+      <div id="roadmap"></div>
+    </section>
+  </section>
+</main>
+
+<footer><p>College Project — Python + Flask | Change the look in <code>static/css/style.css</code>, the logic in <code>static/js/app.js</code></p></footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

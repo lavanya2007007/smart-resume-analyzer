@@ -1,0 +1,18 @@
+Keerthi Raj
+keerthi@example.com | 9876501234 | Bengaluru
+
+Summary
+Data and ML fresher. I know Python, Pandas, NumPy, Machine Learning and SQL. I did 2 years of experience in data projects in college.
+
+Education
+B.Tech Information Technology, 2026
+
+Skills
+Python, Pandas, NumPy, Machine Learning, Scikit-learn, SQL, Data Analysis, Statistics, Excel
+
+Projects
+Developed a student marks prediction model using Machine Learning and Scikit-learn.
+Created a sales data dashboard using Python and Excel.
+
+Experience
+2 years of experience in college data projects. I managed data cleaning and built models.
